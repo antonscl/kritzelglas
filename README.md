@@ -56,3 +56,7 @@ Raise the version in `Info.plist`, commit and push, then:
 ./dmg.sh
 gh release create v1.0 build/KritzelglasV1.0.dmg --title "Kritzelglas 1.0" --generate-notes
 ```
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md): you may read, use, modify and share Kritzelglas for noncommercial purposes. Selling it or using it commercially is not allowed.
