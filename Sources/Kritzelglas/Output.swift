@@ -21,22 +21,40 @@ func captureScreen(_ id: CGDirectDisplayID) async throws -> CGImage {
     return try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
 }
 
-/// Draws the annotations (in screen points) onto the screenshot (in pixels) and returns PNG data.
-func compose(_ image: CGImage, _ annotations: [Annotation], pointSize: CGSize) -> Data? {
-    guard let context = CGContext(
+/// Frontmost window of the active app, in global coordinates (origin top-left of the main display).
+func currentWindowBounds() -> CGRect? {
+    guard let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier, pid != getpid(),
+          let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+            as? [[String: Any]] else { return nil }
+    // The list is ordered front to back. Layer 0 = normal windows; tiny ones are invisible helpers.
+    return windows.lazy
+        .filter { $0[kCGWindowOwnerPID as String] as? pid_t == pid && $0[kCGWindowLayer as String] as? Int == 0
+            && ($0[kCGWindowAlpha as String] as? Double ?? 0) > 0 }
+        .compactMap { ($0[kCGWindowBounds as String] as? NSDictionary).flatMap { CGRect(dictionaryRepresentation: $0) } }
+        .first { $0.width > 50 && $0.height > 50 }
+}
+
+/// Cuts `area` out of the screenshot, draws the annotations onto it and returns PNG data.
+/// `image` is the whole screen in pixels; `area` and the annotations are screen points, origin bottom-left.
+func compose(_ screenshot: CGImage, _ annotations: [Annotation], screenSize: CGSize, area: CGRect) -> Data? {
+    let scale = CGFloat(screenshot.width) / screenSize.width
+    let pixels = CGRect(x: area.minX * scale, y: (screenSize.height - area.maxY) * scale, // CGImage counts from the top
+                        width: area.width * scale, height: area.height * scale)
+    guard let image = screenshot.cropping(to: pixels), let context = CGContext(
         data: nil, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: 0,
         space: image.colorSpace ?? CGColorSpaceCreateDeviceRGB(),
         bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
     else { return nil }
     context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-    context.scaleBy(x: CGFloat(image.width) / pointSize.width, y: CGFloat(image.height) / pointSize.height)
+    context.scaleBy(x: scale, y: scale)
+    context.translateBy(x: -area.minX, y: -area.minY)
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
     annotations.forEach { $0.draw() }
     NSGraphicsContext.restoreGraphicsState()
     guard let result = context.makeImage() else { return nil }
     let bitmap = NSBitmapImageRep(cgImage: result)
-    bitmap.size = pointSize // stores 144 dpi on Retina, so pasting shows it at its on-screen size
+    bitmap.size = area.size // stores 144 dpi on Retina, so pasting shows it at its on-screen size
     return bitmap.representation(using: .png, properties: [:])
 }
 

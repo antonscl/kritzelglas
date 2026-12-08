@@ -67,9 +67,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func finish() {
         guard let overlay, !capturing else { return }
         overlay.commitText()
-        // One screen per shot: the one drawn on last, otherwise the one with the mouse.
-        let id = overlay.model.annotations.last?.screen ?? NSScreen.underMouse.displayID
-        guard let screen = NSScreen.screens.first(where: { $0.displayID == id }) else { return close() }
+        // The current window, on the screen showing most of it. Without a window (empty desktop):
+        // the whole screen drawn on last, otherwise the one with the mouse.
+        let window = currentWindowBounds()
+        func visible(_ screen: NSScreen) -> CGFloat {
+            let part = CGDisplayBounds(screen.displayID).intersection(window ?? .null)
+            return part.isNull ? 0 : part.width * part.height
+        }
+        let best = NSScreen.screens.max { visible($0) < visible($1) }.flatMap { visible($0) > 0 ? $0 : nil }
+        let fallback = overlay.model.annotations.last?.screen ?? NSScreen.underMouse.displayID
+        guard let screen = best ?? NSScreen.screens.first(where: { $0.displayID == fallback }) else { return close() }
+        let id = screen.displayID
+        var area = CGRect(origin: .zero, size: screen.frame.size)
+        if best != nil, let window {
+            let display = CGDisplayBounds(id)
+            let part = window.intersection(display)
+            area = CGRect(x: part.minX - display.minX, y: display.maxY - part.maxY, width: part.width, height: part.height)
+        }
         capturing = true
         Task { @MainActor in
             defer { capturing = false }
@@ -77,7 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 let image = try await captureScreen(id)
                 guard self.overlay === overlay else { return } // cancelled meanwhile
                 let annotations = overlay.model.annotations.filter { $0.screen == id }
-                guard let png = compose(image, annotations, pointSize: screen.frame.size) else {
+                guard let png = compose(image, annotations, screenSize: screen.frame.size, area: area) else {
                     throw CaptureError(errorDescription: "Das Bild konnte nicht erzeugt werden.")
                 }
                 copyToClipboard(png)

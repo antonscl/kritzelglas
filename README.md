@@ -1,6 +1,6 @@
 # Kritzelglas
 
-Menüleisten-App für macOS: Hotkey drücken, direkt auf den Bildschirm zeichnen, Hotkey erneut drücken, und der Screenshot samt Anmerkungen liegt in der Zwischenablage.
+Menüleisten-App für macOS: Hotkey drücken, direkt auf den Bildschirm zeichnen, Hotkey erneut drücken, und der Screenshot des aktuellen Fensters samt Anmerkungen liegt in der Zwischenablage.
 
 ## Bauen und starten
 
@@ -23,7 +23,7 @@ Braucht macOS 14+ und Xcode. Beim ersten Hotkey fragt macOS nach der Berechtigun
 
 - Die Zeichnung klebt nicht am Inhalt: Beim Scrollen bleiben die Striche stehen.
 - Im Durchklick-Modus gehören Tastatur und Maus der App darunter (auch Esc und ⌘Z).
-- Bei mehreren Monitoren wird der aufgenommen, auf dem zuletzt gezeichnet wurde, sonst der mit der Maus.
+- Aufgenommen wird nur das vorderste Fenster der aktiven App; was außerhalb gezeichnet ist, wird abgeschnitten. Ohne Fenster (leerer Schreibtisch) kommt der ganze Bildschirm ins Bild.
 - Der Verlauf (letzte 20) liegt im Menüleisten-Icon, die Bilder in `~/Library/Application Support/Kritzelglas/History`.
 
 ## Test
