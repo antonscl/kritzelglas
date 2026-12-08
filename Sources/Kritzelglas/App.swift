@@ -39,11 +39,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// Never visible (no Dock icon), but makes ⌘C/⌘V/⌘X/⌘A work while typing on the overlay.
     private func editMenu() -> NSMenu {
-        let edit = NSMenu(title: "Bearbeiten")
-        edit.addItem(withTitle: "Ausschneiden", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        edit.addItem(withTitle: "Kopieren", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "Einsetzen", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: "Alles auswählen", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        let edit = NSMenu(title: String(localized: "Edit"))
+        edit.addItem(withTitle: String(localized: "Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: String(localized: "Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: String(localized: "Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: String(localized: "Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         let main = NSMenu()
         main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = edit
         return main
@@ -92,7 +92,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 guard self.overlay === overlay else { return } // cancelled meanwhile
                 let annotations = overlay.model.annotations.filter { $0.screen == id }
                 guard let png = compose(image, annotations, screenSize: screen.frame.size, area: area) else {
-                    throw CaptureError(errorDescription: "Das Bild konnte nicht erzeugt werden.")
+                    throw CaptureError(errorDescription: String(localized: "The image could not be created."))
                 }
                 copyToClipboard(png)
                 close()
@@ -113,15 +113,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func showPermissionHelp() {
         let alert = NSAlert()
-        alert.messageText = "Berechtigung „Bildschirmaufnahme“ fehlt"
-        alert.informativeText = """
-            Ohne sie kann Kritzelglas keinen Screenshot erstellen.
+        alert.messageText = String(localized: "Screen Recording permission is missing")
+        alert.informativeText = String(localized: """
+            Kritzelglas cannot take screenshots without it.
 
-            Systemeinstellungen → Datenschutz & Sicherheit → Bildschirm- & Systemaudioaufnahme → Kritzelglas aktivieren. \
-            Danach Kritzelglas beenden und neu starten.
-            """
-        alert.addButton(withTitle: "Systemeinstellungen öffnen")
-        alert.addButton(withTitle: "Abbrechen")
+            System Settings → Privacy & Security → Screen & System Audio Recording → enable Kritzelglas. \
+            Then quit and reopen Kritzelglas.
+            """)
+        alert.addButton(withTitle: String(localized: "Open System Settings"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         if show(alert) == .alertFirstButtonReturn {
             NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
         }
@@ -131,7 +131,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        let start = menu.addItem(withTitle: "Zeichnen starten / Screenshot", action: #selector(toggle), keyEquivalent: "")
+        let start = menu.addItem(withTitle: String(localized: "Start Drawing / Take Screenshot"), action: #selector(toggle), keyEquivalent: "")
         start.target = self
         start.setShortcut(for: .toggle)
         menu.addItem(.separator())
@@ -143,7 +143,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         formatter.timeStyle = .medium
         formatter.doesRelativeDateFormatting = true
         if files.isEmpty {
-            menu.addItem(withTitle: "Noch keine Screenshots", action: nil, keyEquivalent: "")
+            menu.addItem(withTitle: String(localized: "No screenshots yet"), action: nil, keyEquivalent: "")
         }
         for file in files {
             let item = menu.addItem(withTitle: formatter.string(from: History.date(of: file)),
@@ -154,9 +154,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         menu.addItem(.separator())
-        let clear = menu.addItem(withTitle: "Verlauf leeren", action: files.isEmpty ? nil : #selector(clearHistory), keyEquivalent: "")
+        let clear = menu.addItem(withTitle: String(localized: "Clear History"), action: files.isEmpty ? nil : #selector(clearHistory), keyEquivalent: "")
         clear.target = self
-        menu.addItem(withTitle: "Beenden", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: String(localized: "Quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     }
 
     private func thumbnail(_ file: URL) -> NSImage? {

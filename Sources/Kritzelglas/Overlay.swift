@@ -214,13 +214,13 @@ private struct Toolbar: View {
                     .overlay(Circle().stroke(Color.accentColor, lineWidth: colors.contains(model.color) ? 0 : 2))
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Freie Farbe")
+            .accessibilityLabel("Custom color")
             Divider().frame(height: 28)
-            ForEach([CGFloat(3), 6, 12], id: \.self) { width in
+            ForEach([CGFloat(1.5), 3, 6, 12], id: \.self) { width in
                 button(selected: model.width == width) { model.width = width } label: {
                     Circle().frame(width: width + 2, height: width + 2)
                 }
-                .accessibilityLabel("Strichstärke \(Int(width))")
+                .accessibilityLabel("Line width \(width.formatted())")
             }
             Divider().frame(height: 28)
             button(selected: model.passthrough, action: togglePassthrough) {
@@ -229,7 +229,7 @@ private struct Toolbar: View {
                     Text("⌥⌘K").font(.system(size: 9)).opacity(0.6)
                 }
             }
-            .accessibilityLabel("Durchklicken")
+            .accessibilityLabel("Click through")
         }
         .padding(8)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))

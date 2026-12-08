@@ -9,7 +9,7 @@ struct CaptureError: LocalizedError {
 func captureScreen(_ id: CGDirectDisplayID) async throws -> CGImage {
     let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
     guard let display = content.displays.first(where: { $0.displayID == id }) else {
-        throw CaptureError(errorDescription: "Der Bildschirm wurde nicht gefunden.")
+        throw CaptureError(errorDescription: String(localized: "The screen was not found."))
     }
     let own = content.applications.filter { $0.processID == getpid() }
     let filter = SCContentFilter(display: display, excludingApplications: own, exceptingWindows: [])

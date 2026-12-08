@@ -1,33 +1,58 @@
 # Kritzelglas
 
-Menüleisten-App für macOS: Hotkey drücken, direkt auf den Bildschirm zeichnen, Hotkey erneut drücken, und der Screenshot des aktuellen Fensters samt Anmerkungen liegt in der Zwischenablage.
+A tiny macOS menu bar app for drawing on top of any app. Press a hotkey, draw and type right on your screen, press it again, and a screenshot of the current window, including your annotations, is on the clipboard.
 
-## Bauen und starten
+The interface is in German if your Mac is set to German, and in English otherwise.
+
+## Features
+
+- Pen, arrow, line, rectangle, ellipse and text
+- Six quick colors plus a custom color, four sizes
+- Click-through mode to scroll and click in the app underneath while your drawing stays
+- Full Retina resolution, multiple monitors
+- History of the last 20 screenshots in the menu bar
+- Everything stays on your Mac
+
+## Shortcuts
+
+| Key | Action |
+|---|---|
+| ⌥⌘A | Start drawing / copy the screenshot to the clipboard |
+| ⌥⌘K | Switch between drawing and click-through |
+| P A L R E T | Pen, arrow, line, rectangle, ellipse, text |
+| ↩ / ⇧↩ | Finish text / new line |
+| ⌘Z | Undo the last item |
+| Esc | Cancel and leave the clipboard unchanged |
+
+## Good to know
+
+- The drawing does not stick to the content: if you scroll, your strokes stay where they are.
+- In click-through mode, keyboard and mouse belong to the app underneath (including Esc and ⌘Z).
+- Only the frontmost window of the active app is captured. Anything drawn outside of it is cut off. Without a window (empty desktop), the whole screen is captured.
+- Screenshots are stored in `~/Library/Application Support/Kritzelglas/History`.
+
+## Install
+
+Requires macOS 14 or later. Open the DMG and drag Kritzelglas to Applications.
+
+The app is not notarized, so macOS blocks the first launch: go to System Settings → Privacy & Security and click "Open Anyway".
+
+On the first use of ⌥⌘A, macOS asks for the Screen Recording permission. After allowing it, quit and reopen the app. After updating to a new version you may have to allow it again (remove the old Kritzelglas entry in System Settings first).
+
+## Build from source
+
+Requires Xcode.
 
 ```sh
 ./build.sh && open build/Kritzelglas.app
+swift run Kritzelglas --selftest
 ```
 
-Braucht macOS 14+ und Xcode. Beim ersten Hotkey fragt macOS nach der Berechtigung „Bildschirmaufnahme“; nach dem Erlauben die App einmal beenden und neu starten.
+## Release
 
-## Bedienung
-
-| Taste | Wirkung |
-|---|---|
-| ⌥⌘A | Zeichnen starten / Screenshot in die Zwischenablage |
-| ⌥⌘K | Zwischen Zeichnen und Durchklicken umschalten |
-| P A L R E T | Stift, Pfeil, Linie, Rechteck, Ellipse, Text |
-| ↩ / ⇧↩ | Text abschließen / neue Zeile |
-| ⌘Z | Letztes Element rückgängig |
-| Esc | Abbrechen, Zwischenablage bleibt unverändert |
-
-- Die Zeichnung klebt nicht am Inhalt: Beim Scrollen bleiben die Striche stehen.
-- Im Durchklick-Modus gehören Tastatur und Maus der App darunter (auch Esc und ⌘Z).
-- Aufgenommen wird nur das vorderste Fenster der aktiven App; was außerhalb gezeichnet ist, wird abgeschnitten. Ohne Fenster (leerer Schreibtisch) kommt der ganze Bildschirm ins Bild.
-- Der Verlauf (letzte 20) liegt im Menüleisten-Icon, die Bilder in `~/Library/Application Support/Kritzelglas/History`.
-
-## Test
+Raise the version in `Info.plist`, commit and push, then:
 
 ```sh
-swift run Kritzelglas --selftest
+./dmg.sh
+gh release create v1.0 build/KritzelglasV1.0.dmg --title "Kritzelglas 1.0" --generate-notes
 ```
