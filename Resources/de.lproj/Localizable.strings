@@ -1,6 +1,14 @@
 "Start Drawing / Take Screenshot" = "Zeichnen starten / Screenshot";
 "No screenshots yet" = "Noch keine Screenshots";
 "Clear History" = "Verlauf leeren";
+"Check for Updates…" = "Nach Updates suchen …";
+"Settings…" = "Einstellungen …";
+"Show in menu bar" = "In der Menüleiste anzeigen";
+"Without the icon, the shortcuts keep working. Open Kritzelglas again to get back here." = "Auch ohne Symbol funktionieren die Kurzbefehle. Hierher kommst du zurück, indem du Kritzelglas noch einmal öffnest.";
+"Shortcuts" = "Kurzbefehle";
+"Updates" = "Updates";
+"Check for updates automatically" = "Automatisch nach Updates suchen";
+"Quit Kritzelglas" = "Kritzelglas beenden";
 "Quit" = "Beenden";
 "Edit" = "Bearbeiten";
 "Cut" = "Ausschneiden";

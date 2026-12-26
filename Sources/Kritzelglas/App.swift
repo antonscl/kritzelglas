@@ -1,5 +1,7 @@
 import AppKit
 import KeyboardShortcuts
+import Sparkle
+import SwiftUI
 
 extension KeyboardShortcuts.Name {
     static let toggle = Self("toggle", default: .init(.a, modifiers: [.command, .option]))
@@ -9,11 +11,15 @@ extension KeyboardShortcuts.Name {
 
 @main
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
-    private var statusItem: NSStatusItem!
+    /// Only exists while the icon is switched on in the settings.
+    private var statusItem: NSStatusItem?
     private var overlay: Overlay?
     private var capturing = false
     private let history = History()
     private var thumbnails: [URL: NSImage] = [:]
+    /// Looks for a new version once a day; the feed and its key are in Info.plist (SU…).
+    private var updater: SPUStandardUpdaterController!
+    private var settings: NSWindow?
 
     static func main() {
         if CommandLine.arguments.contains("--selftest") { return selfTest() }
@@ -25,25 +31,71 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        statusItem.button?.image = NSImage(systemSymbolName: "pencil.and.outline", accessibilityDescription: "Kritzelglas")
-        let menu = NSMenu()
-        menu.delegate = self
-        statusItem.menu = menu
+        UserDefaults.standard.register(defaults: [UserDefaults.showMenuBarIcon: true])
+        updateStatusItem()
+        NotificationCenter.default.addObserver(self, selector: #selector(defaultsChanged),
+                                               name: UserDefaults.didChangeNotification, object: nil)
         NSApp.mainMenu = editMenu()
 
         KeyboardShortcuts.onKeyDown(for: .toggle) { [unowned self] in toggle() }
         KeyboardShortcuts.onKeyDown(for: .passthrough) { [unowned self] in overlay?.togglePassthrough() }
         KeyboardShortcuts.disable(.passthrough)
+
+        updater = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+
+        // Opened by hand: show the settings. As a login item, start quietly.
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        if event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue != keyAELaunchedAsLogInItem { showSettings() }
     }
 
-    /// Never visible (no Dock icon), but makes ⌘C/⌘V/⌘X/⌘A work while typing on the overlay.
+    /// Opened again while running, for example from the Applications folder.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        if overlay == nil { showSettings() }
+        return false
+    }
+
+    /// May arrive on any thread and also for unrelated changes.
+    @objc private func defaultsChanged() { DispatchQueue.main.async { [self] in updateStatusItem() } }
+
+    private func updateStatusItem() {
+        let show = UserDefaults.standard.bool(forKey: UserDefaults.showMenuBarIcon)
+        if show, statusItem == nil {
+            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+            item.button?.image = menuBarIcon()
+            item.menu = NSMenu()
+            item.menu?.delegate = self
+            statusItem = item
+        } else if !show, let item = statusItem {
+            NSStatusBar.system.removeStatusItem(item)
+            statusItem = nil
+        }
+    }
+
+    @objc private func showSettings() {
+        if settings == nil {
+            let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(updater: updater.updater)))
+            window.styleMask = [.titled, .closable, .fullSizeContentView]
+            window.title = "Kritzelglas"
+            window.titleVisibility = .hidden
+            window.titlebarAppearsTransparent = true
+            window.isMovableByWindowBackground = true
+            window.isReleasedWhenClosed = false
+            window.center()
+            settings = window
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        settings?.makeKeyAndOrderFront(nil)
+    }
+
+    /// Never visible (no Dock icon), but makes ⌘C/⌘V/⌘X/⌘A work while typing on the overlay, and ⌘W/⌘Q in the settings.
     private func editMenu() -> NSMenu {
         let edit = NSMenu(title: String(localized: "Edit"))
         edit.addItem(withTitle: String(localized: "Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
         edit.addItem(withTitle: String(localized: "Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
         edit.addItem(withTitle: String(localized: "Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
         edit.addItem(withTitle: String(localized: "Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        edit.addItem(withTitle: "", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        edit.addItem(withTitle: "", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let main = NSMenu()
         main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = edit
         return main
@@ -156,6 +208,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         let clear = menu.addItem(withTitle: String(localized: "Clear History"), action: files.isEmpty ? nil : #selector(clearHistory), keyEquivalent: "")
         clear.target = self
+        menu.addItem(.separator())
+        menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(showSettings), keyEquivalent: ",").target = self
+        let update = menu.addItem(withTitle: String(localized: "Check for Updates…"),
+                                  action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)), keyEquivalent: "")
+        update.target = updater
         menu.addItem(withTitle: String(localized: "Quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     }
 

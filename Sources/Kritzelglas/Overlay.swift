@@ -179,72 +179,129 @@ private final class Canvas: NSView, NSTextViewDelegate {
     }
 }
 
+/// Highlights on hover, shrinks a little while pressed.
+private struct BarButtonStyle: ButtonStyle {
+    @State private var hovering = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(.primary.opacity(hovering ? 0.1 : 0), in: RoundedRectangle(cornerRadius: 10))
+            .contentShape(Rectangle())
+            .scaleEffect(configuration.isPressed ? 0.92 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .animation(.easeOut(duration: 0.12), value: hovering)
+            .onHover { hovering = $0 }
+    }
+}
+
+private extension View {
+    /// Liquid Glass where macOS has it, frosted material before.
+    @ViewBuilder func glassBar() -> some View {
+        if #available(macOS 26, *) {
+            glassEffect(.regular, in: .rect(cornerRadius: 18))
+        } else {
+            background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
+                .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(.white.opacity(0.18)))
+                .shadow(color: .black.opacity(0.25), radius: 8, y: 3)
+        }
+    }
+}
+
 private struct Toolbar: View {
+    /// Room for the shadow around the bar.
+    static let margin: CGFloat = 14
+
     @ObservedObject var model: Model
     let pickColor: () -> Void
     let togglePassthrough: () -> Void
+    @Namespace private var selection
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let colors: [NSColor] = [.systemRed, .systemYellow, .systemGreen, .systemBlue, .black, .white]
 
     var body: some View {
-        HStack(spacing: 6) {
-            ForEach(Tool.allCases, id: \.self) { tool in
-                button(selected: model.tool == tool) { model.tool = tool } label: {
-                    VStack(spacing: 1) {
-                        Image(systemName: tool.symbol).font(.system(size: 15)).frame(height: 18)
-                        Text(tool.key.uppercased()).font(.system(size: 9)).opacity(0.6)
+        HStack(spacing: 10) {
+            HStack(spacing: 2) {
+                ForEach(Tool.allCases, id: \.self) { tool in
+                    button(selected: model.tool == tool, group: "tool") { model.tool = tool } label: {
+                        symbol(tool.symbol, key: tool.key.uppercased())
                     }
                 }
             }
-            Divider().frame(height: 28)
-            ForEach(colors, id: \.self) { color in
-                Button { model.color = color } label: {
-                    Circle().fill(Color(nsColor: color)).frame(width: 18, height: 18)
-                        .overlay(Circle().stroke(.gray.opacity(0.6), lineWidth: 1))
-                        .padding(3)
-                        .overlay(Circle().stroke(Color.accentColor, lineWidth: model.color == color ? 2 : 0))
+            separator
+            HStack(spacing: 3) {
+                ForEach(colors, id: \.self) { color in
+                    swatch(Color(nsColor: color), selected: model.color == color) { model.color = color }
+                        .accessibilityLabel(color.accessibilityName)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(color.accessibilityName)
+                swatch(AngularGradient(colors: [.red, .yellow, .green, .blue, .purple, .red], center: .center),
+                       selected: !colors.contains(model.color), action: pickColor)
+                    .accessibilityLabel("Custom color")
             }
-            Button(action: pickColor) {
-                Circle().fill(AngularGradient(colors: [.red, .yellow, .green, .blue, .purple, .red], center: .center))
-                    .frame(width: 18, height: 18)
-                    .padding(3)
-                    .overlay(Circle().stroke(Color.accentColor, lineWidth: colors.contains(model.color) ? 0 : 2))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Custom color")
-            Divider().frame(height: 28)
-            ForEach([CGFloat(1.5), 3, 6, 12], id: \.self) { width in
-                button(selected: model.width == width) { model.width = width } label: {
-                    Circle().frame(width: width + 2, height: width + 2)
+            separator
+            HStack(spacing: 2) {
+                ForEach([CGFloat(1.5), 3, 6, 12], id: \.self) { width in
+                    button(selected: model.width == width, group: "width") { model.width = width } label: {
+                        Circle().frame(width: width + 3, height: width + 3)
+                    }
+                    .accessibilityLabel("Line width \(width.formatted())")
                 }
-                .accessibilityLabel("Line width \(width.formatted())")
             }
-            Divider().frame(height: 28)
-            button(selected: model.passthrough, action: togglePassthrough) {
-                VStack(spacing: 1) {
-                    Image(systemName: "cursorarrow.rays").font(.system(size: 15)).frame(height: 18)
-                    Text("⌥⌘K").font(.system(size: 9)).opacity(0.6)
-                }
+            separator
+            button(selected: model.passthrough, group: "passthrough", action: togglePassthrough) {
+                symbol("cursorarrow.rays", key: "⌥⌘K")
             }
             .accessibilityLabel("Click through")
         }
-        .padding(8)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .glassBar()
+        .padding(Self.margin)
         .fixedSize()
+        .animation(reduceMotion ? nil : .spring(duration: 0.28, bounce: 0.2), value: model.tool)
+        .animation(reduceMotion ? nil : .spring(duration: 0.28, bounce: 0.2), value: model.width)
+        .animation(reduceMotion ? nil : .spring(duration: 0.28, bounce: 0.2), value: model.color)
     }
 
-    private func button(selected: Bool, action: @escaping () -> Void, @ViewBuilder label: () -> some View) -> some View {
+    private var separator: some View {
+        Capsule().fill(.primary.opacity(0.15)).frame(width: 1, height: 26)
+    }
+
+    private func symbol(_ name: String, key: String) -> some View {
+        VStack(spacing: 2) {
+            Image(systemName: name).font(.system(size: 15, weight: .medium)).frame(height: 18)
+            Text(key).font(.system(size: 9, weight: .medium, design: .rounded)).opacity(0.6)
+        }
+    }
+
+    private func swatch(_ fill: some ShapeStyle, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Circle().fill(fill)
+                .overlay(Circle().strokeBorder(.primary.opacity(0.2), lineWidth: 1))
+                .frame(width: selected ? 16 : 20, height: selected ? 16 : 20)
+                .frame(width: 26, height: 26)
+                .overlay(Circle().strokeBorder(.primary.opacity(selected ? 0.85 : 0), lineWidth: 2))
+        }
+        .buttonStyle(BarButtonStyle())
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func button(selected: Bool, group: String, action: @escaping () -> Void,
+                        @ViewBuilder label: () -> some View) -> some View {
         Button(action: action) {
             label()
-                .frame(width: 32, height: 34)
-                .background(selected ? Color.accentColor : .clear, in: RoundedRectangle(cornerRadius: 7))
                 .foregroundStyle(selected ? Color.white : Color.primary)
-                .contentShape(Rectangle())
+                .frame(width: 36, height: 38)
+                .background {
+                    // The highlight slides from one button of the group to the next.
+                    if selected {
+                        RoundedRectangle(cornerRadius: 10).fill(Color.brand.gradient)
+                            .matchedGeometryEffect(id: group, in: selection)
+                    }
+                }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(BarButtonStyle())
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
@@ -282,7 +339,7 @@ final class Overlay: NSObject {
             togglePassthrough: { [unowned self] in togglePassthrough() }))
         let size = view.fittingSize
         let visible = NSScreen.underMouse.visibleFrame
-        toolbar = Panel(frame: CGRect(x: visible.midX - size.width / 2, y: visible.maxY - size.height - 8,
+        toolbar = Panel(frame: CGRect(x: visible.midX - size.width / 2, y: visible.maxY - size.height - 8 + Toolbar.margin,
                                       width: size.width, height: size.height),
                         level: .init(NSWindow.Level.screenSaver.rawValue + 1))
         toolbar.keyable = false

@@ -1,0 +1,110 @@
+@font-face { font-family: Shantell; src: url(/fonts/ShantellSans-Bold.woff2) format("woff2"); font-weight: 700; font-display: swap }
+@font-face { font-family: Figtree; src: url(/fonts/Figtree.woff2) format("woff2"); font-weight: 300 900; font-display: swap }
+
+:root {
+  color-scheme: light dark;
+  --bg: #FAF6F5; --card: #fff; --text: #231A19; --text2: #6A5C5A; --line: #231A1922;
+  --red: #CF2F28; --on-red: #fff; --ink: #231413; --mark: #F2453B;
+}
+@media (prefers-color-scheme: dark) { :root { --bg: #1C1716; --card: #2A2322; --text: #F7F0EE; --text2: #BBADAA; --line: #F7F0EE22 } }
+
+* { box-sizing: border-box; margin: 0 }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100% }
+body { background: var(--bg); color: var(--text); font: 400 17px/1.55 Figtree, system-ui, sans-serif }
+h1, h2 { font-family: Shantell, system-ui, sans-serif; font-weight: 700; line-height: 1.12; letter-spacing: -.025em; text-wrap: balance }
+h1 { font-size: clamp(40px, 5.2vw, 62px) }
+h2 { font-size: clamp(30px, 3.8vw, 44px) }
+h3, dt { font: 700 20px/1.25 Shantell, system-ui, sans-serif }
+p, dd { text-wrap: pretty }
+ul, ol { padding: 0; list-style: none }
+a { color: inherit; text-underline-offset: 3px }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px }
+kbd { display: inline-block; padding: 1px 8px; border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 8px; background: var(--card); color: var(--text); font: 600 .9em/1.5 system-ui, sans-serif; white-space: nowrap }
+.wrap { width: min(1120px, 100% - 40px); margin-inline: auto }
+.small { font-size: 15px }
+.muted { color: var(--text2) }
+.skip { position: absolute; left: -999px }
+.skip:focus { left: 16px; top: 16px; background: var(--card); color: var(--text); padding: 8px 12px; z-index: 3 }
+
+.red { background: var(--red); color: var(--on-red) }
+.red :focus-visible { outline-color: #fff }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 24px }
+.logo { display: flex; align-items: center; gap: 8px; font: 700 23px Shantell, system-ui, sans-serif; letter-spacing: -.01em; text-decoration: none }
+.logo svg { width: 28px; height: 28px }
+nav { display: flex; flex-wrap: wrap; gap: 4px 24px }
+nav a { padding-block: 8px; text-decoration: none }
+nav a:hover, nav [aria-current] { text-decoration: underline }
+
+.hero { padding-block: clamp(24px, 5vw, 64px) clamp(56px, 8vw, 104px) }
+.hero-grid { display: grid; gap: 48px }
+.hero-grid > div { min-width: 0 }
+@media (min-width: 1000px) { .hero-grid { grid-template-columns: 1fr 1.35fr; align-items: center; gap: 56px } }
+.lead { font-size: clamp(18px, 2vw, 21px); margin-block: 20px 28px; max-width: 40ch }
+.button { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 14px; background: var(--ink); color: #fff; font-weight: 600; text-decoration: none; transition: background .16s, transform .16s }
+.button:hover { background: #3A2422 }
+.button:active { transform: scale(.98) }
+.hero .small { margin-top: 14px; max-width: 44ch }
+
+/* Die Leiste und das Fenster zum Ausprobieren. Farben fest, die App sieht über jedem Inhalt gleich aus. */
+.demo { position: relative; padding-top: 31px }
+.bar { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 1; width: max-content; max-width: calc(100% - 16px); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; padding: 6px 10px; border-radius: 18px; background: #2B2221F2; color: #fff; border: 1px solid #ffffff2e; box-shadow: 0 8px 24px #2314134d }
+.group { display: flex; align-items: center; gap: 1px }
+.group + .group { padding-left: 8px; border-left: 1px solid #ffffff2b }
+.bar button { display: grid; place-items: center; align-content: center; width: 34px; height: 42px; padding: 0; border: 0; border-radius: 10px; background: none; color: inherit; font: 600 10px/1.2 system-ui, sans-serif; cursor: pointer; transition: background .16s }
+.bar button:hover { background: #ffffff1f }
+.bar .tool svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.bar .tool[aria-pressed=true], .bar .width[aria-pressed=true] { background: var(--red) }
+.bar .color { width: 26px }
+.color i { width: 18px; height: 18px; border-radius: 50%; background: var(--c); border: 1px solid #ffffff40 }
+.color[aria-pressed=true] i { outline: 2px solid #fff; outline-offset: 2px; width: 14px; height: 14px }
+.width { width: 28px !important }
+.width i { border-radius: 50%; background: currentColor }
+.bar :focus-visible { outline: 2px solid #fff; outline-offset: -2px }
+.sheet { position: relative; border-radius: 18px; overflow: hidden; background: #FFF8EC; box-shadow: 0 24px 60px #23141359 }
+.sheet > svg { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none }
+.sheet > svg:focus-visible { outline-offset: -4px; outline-color: var(--ink) }
+.sheet input { position: absolute; margin: 0; padding: 0; width: 60%; border: 0; outline: 0; background: none; font: 600 16px/1.2 system-ui, sans-serif; caret-color: currentColor }
+.note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-top: 14px; font-size: 15px }
+.note button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
+@media (max-width: 640px) {
+  .demo { padding-top: 78px }
+  .group:first-child { width: 100%; justify-content: center }
+  .group:nth-child(2) { border-left: 0; padding-left: 0 }
+  .bar button { height: 38px }
+}
+
+section.wrap { padding-top: clamp(80px, 11vw, 136px) }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 40px 32px; margin-top: 40px }
+.steps li > kbd { font-size: 24px; padding: 6px 16px; margin-bottom: 16px; border-radius: 12px }
+.steps li > svg { display: block; height: 53px; margin-bottom: 16px; fill: none; stroke: var(--mark); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round }
+.steps p { margin-top: 6px; color: var(--text2) }
+.split { display: grid; gap: 32px }
+@media (min-width: 860px) { .split { grid-template-columns: 4fr 6fr; gap: 72px } }
+.split > div > p { margin-top: 16px; color: var(--text2); max-width: 44ch }
+dl > div { display: grid; gap: 4px 24px; padding-block: 20px; border-top: 1px solid var(--line) }
+@media (min-width: 560px) { dl > div { grid-template-columns: 11em 1fr } }
+dd { margin: 0; color: var(--text2) }
+
+.download { margin-top: clamp(80px, 11vw, 136px); padding-block: clamp(56px, 8vw, 96px) }
+.download .split { align-items: start }
+.download .split > div > p { color: inherit }
+.download .button { margin-top: 28px }
+.install { counter-reset: n; display: grid; gap: 18px }
+.install li { counter-increment: n; display: grid; grid-template-columns: 34px 1fr; gap: 14px }
+.install li::before { content: counter(n); height: 34px; display: grid; place-items: center; border-radius: 10px; background: #fff; color: var(--red); font: 700 17px Shantell, system-ui, sans-serif }
+
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; padding-block: 20px 36px; border-top: 1px solid #ffffff4d; font-size: 15px }
+footer.alone { margin-top: clamp(80px, 11vw, 136px) }
+footer.alone .wrap { border: 0; padding-bottom: 20px }
+.legal { max-width: 720px; overflow-wrap: break-word }
+.legal-head { padding-block: 24px 48px }
+.legal-head h1 { font-size: clamp(32px, 5vw, 48px); hyphens: auto }
+article.legal { padding-top: 40px }
+.legal h2 { font: 700 24px/1.2 Shantell, system-ui, sans-serif; letter-spacing: 0; margin: 40px 0 12px }
+.legal h3 { margin: 24px 0 8px }
+.legal p + p { margin-top: 12px }
+.legal address { font-style: normal }
+@media (max-width: 640px) { .wide { display: none } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } * { transition: none !important } }
+.sheet text { user-select: none; -webkit-user-select: none }
+.geschrieben { font-family: system-ui, sans-serif; font-weight: 600 }

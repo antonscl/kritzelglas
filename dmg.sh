@@ -1,5 +1,6 @@
 #!/bin/sh
-# Builds build/KritzelglasV<version>.dmg (Apple Silicon and Intel). The version is in Info.plist.
+# Builds build/KritzelglasV<version>.dmg (Apple Silicon and Intel) and build/appcast.xml, the signed file
+# that installed apps look at for updates. The version is in Info.plist.
 # Finder arranges the window, so macOS may ask once to let the terminal control Finder.
 set -eu
 cd "$(dirname "$0")"
@@ -7,7 +8,13 @@ volume=/Volumes/Kritzelglas
 [ ! -e "$volume" ] || { echo "Eject $volume first." >&2; exit 1; }
 # Ad hoc: a developer certificate would put its owner's email address into the download.
 SIGN_IDENTITY=- ./build.sh --arch arm64 --arch x86_64
-dmg="build/KritzelglasV$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist).dmg"
+info() { /usr/libexec/PlistBuddy -c "Print $1" Info.plist; }
+version=$(info CFBundleShortVersionString)
+dmg="build/KritzelglasV$version.dmg"
+sparkle=.build/artifacts/sparkle/Sparkle/bin
+# Installed apps only accept updates signed with the key they know.
+[ "$("$sparkle/generate_keys" --account kritzelglas -p)" = "$(info SUPublicEDKey)" ] ||
+    { echo "The signing key in the keychain does not match Info.plist." >&2; exit 1; }
 stage=$(mktemp -d)
 trap '[ ! -e "$volume" ] || hdiutil detach "$volume" -quiet; rm -rf "$stage"' EXIT
 
@@ -44,4 +51,12 @@ APPLESCRIPT
 sync
 hdiutil detach "$volume" -quiet
 hdiutil convert "$stage/rw.dmg" -format UDZO -ov -o "$dmg"
+
+# In a folder of its own, so the feed only names this version.
+mkdir "$stage/update"
+cp "$dmg" "$stage/update/"
+"$sparkle/generate_appcast" --account kritzelglas \
+    --download-url-prefix "https://kritzelglas.antonschachschal.de/" "$stage/update"
+mv "$stage/update/appcast.xml" build/
 echo "$dmg"
+echo build/appcast.xml
