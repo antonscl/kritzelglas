@@ -6,8 +6,9 @@ set -eu
 cd "$(dirname "$0")"
 volume=/Volumes/Kritzelglas
 [ ! -e "$volume" ] || { echo "Eject $volume first." >&2; exit 1; }
-# Ad hoc: a developer certificate would put its owner's email address into the download.
-SIGN_IDENTITY=- ./build.sh --arch arm64 --arch x86_64
+# Self-signed certificate "Kritzelglas" from the login keychain: a developer certificate would put its owner's
+# email address into the download. Every release needs this same one, or users have to allow Screen Recording again.
+SIGN_IDENTITY=Kritzelglas ./build.sh --arch arm64 --arch x86_64
 info() { /usr/libexec/PlistBuddy -c "Print $1" Info.plist; }
 version=$(info CFBundleShortVersionString)
 dmg="build/KritzelglasV$version.dmg"

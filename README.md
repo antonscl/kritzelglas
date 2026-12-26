@@ -40,7 +40,7 @@ Requires macOS 14 or later. Download it from https://kritzelglas.antonschachscha
 
 The app is not notarized, so macOS blocks the first launch: go to System Settings → Privacy & Security and click "Open Anyway".
 
-On the first use of ⌥⌘A, macOS asks for the Screen Recording permission. After allowing it, quit and reopen the app. After updating to a new version you may have to allow it again (remove the old Kritzelglas entry in System Settings first).
+On the first use of ⌥⌘A, macOS asks for the Screen Recording permission. After allowing it, quit and reopen the app. If an update or a differently signed build asks again although the entry is switched on, remove the old Kritzelglas entry in System Settings first.
 
 ## Build from source
 
@@ -60,7 +60,7 @@ Raise both `CFBundleShortVersionString` and `CFBundleVersion` in `Info.plist` (u
 website/deploy.sh --app
 ```
 
-That puts the DMG and `appcast.xml` on https://kritzelglas.antonschachschal.de, where the download button and the update check of installed apps find them. `website/deploy.sh` alone only updates the pages. `appcast.xml` is signed with a key in the keychain (Sparkle, account `kritzelglas`). Without that key, users have to install the next version by hand.
+That puts the DMG and `appcast.xml` on https://kritzelglas.antonschachschal.de, where the download button and the update check of installed apps find them. `website/deploy.sh` alone only updates the pages. `appcast.xml` is signed with a key in the keychain (Sparkle, account `kritzelglas`). Without that key, users have to install the next version by hand. The app itself is signed with a self-signed code signing certificate named `Kritzelglas` in the keychain; keep a backup, because with a new one users have to allow Screen Recording again.
 
 ## License
 
