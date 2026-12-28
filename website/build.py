@@ -8,7 +8,7 @@ HERE = Path(__file__).parent
 DIST = HERE / "dist"
 URL = "https://kritzelglas.antonschachschal.de"
 REPO = "https://github.com/antonscl/kritzelglas"
-STAND = {"de": "24. Dezember 2026", "en": "24 December 2026"}
+STAND = {"de": "28. Dezember 2026", "en": "28 December 2026"}
 PAGES = {"start": {"de": "", "en": ""}, "privacy": {"de": "datenschutz", "en": "privacy"}, "imprint": {"de": "impressum", "en": "imprint"}}
 VERSION = plistlib.loads((HERE.parent / "Info.plist").read_bytes())["CFBundleShortVersionString"]
 DMG = HERE.parent / f"build/KritzelglasV{VERSION}.dmg"
@@ -115,7 +115,7 @@ def imprint(t):
 def privacy(t):
     return f'''<div class="red legal-head"><div class="wrap legal"><h1>{t("Datenschutzerklärung", "Privacy policy")}</h1></div></div><article class="wrap legal">
 <p class="muted">{t("Stand: " + STAND["de"], "Last updated: " + STAND["en"] + ". The German version is authoritative.")}</p>
-<p>{t("Diese Erklärung gilt für diese Website und für die Mac-App Kritzelglas. Kurz gesagt: Deine Screenshots und Zeichnungen bleiben auf deinem Mac, diese Website setzt keine Cookies, und ausgewertet wird nirgends etwas.", "This policy covers this website and the Mac app Kritzelglas. In short: your screenshots and drawings stay on your Mac, this website sets no cookies, and nothing is analysed anywhere.")}</p>
+<p>{t("Diese Erklärung gilt für diese Website und für die Mac-App Kritzelglas. Kurz gesagt: Deine Screenshots und Zeichnungen bleiben auf deinem Mac, diese Website setzt keine Cookies, ich zähle nur ihre Besuche (Abschnitt 3).", "This policy covers this website and the Mac app Kritzelglas. In short: your screenshots and drawings stay on your Mac, this website sets no cookies; I only count its visits (section 3).")}</p>
 <h2>1. {t("Verantwortlicher", "Controller")}</h2><address>{ADDRESS}{t("Deutschland", "Germany")}<br>{t("E-Mail", "Email")}: {MAIL}</address>
 
 <h2>2. {t("Aufruf der Website und Download", "Visiting the website and downloading")}</h2>
@@ -123,8 +123,11 @@ def privacy(t):
 <p>{t("Zugriffsprotokolle speichere ich nicht, Downloads zähle ich nicht. Bei technischen Fehlern kann der Server Zeitpunkt, angefragte Adresse und Fehlermeldung, unter Umständen auch die IP-Adresse, festhalten. Diese Einträge nutze ich nur zur Fehlersuche und lösche sie, sobald sie dafür nicht mehr nötig sind.", "I do not store access logs and do not count downloads. In case of technical errors, the server may record the time, requested address and error message, and possibly the IP address. I use these entries only for troubleshooting and delete them once they are no longer needed for that.")}</p>
 <p>{t("Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse ist der sichere Betrieb der Website. Ohne diese Daten lässt sich die Seite technisch nicht ausliefern.", "The legal basis is Art. 6(1)(f) GDPR. My legitimate interest is the secure operation of the website. Without this data the page cannot technically be delivered.")}</p>
 
-<h2>3. {t("Keine Cookies, kein Tracking", "No cookies, no tracking")}</h2>
-<p>{t("Die Website setzt keine Cookies, speichert nichts in deinem Browser und nutzt keine Analysedienste. Schriften, Bilder und Skripte kommen von meinem Server, nichts wird von anderen Anbietern geladen. Was du auf der Startseite zeichnest, bleibt in deinem Browser und ist weg, sobald du die Seite schließt.", "The website sets no cookies, stores nothing in your browser and uses no analytics. Fonts, images and scripts come from my server; nothing is loaded from other providers. What you draw on the home page stays in your browser and is gone when you close the page.")}</p>
+<h2>3. {t("Keine Cookies, eigene Besucherstatistik", "No cookies, my own visitor statistics")}</h2>
+<p>{t("Die Website setzt keine Cookies und speichert nichts in deinem Browser. Schriften, Bilder und Skripte kommen von meinem Server, nichts wird von anderen Anbietern geladen. Was du auf der Startseite zeichnest, bleibt in deinem Browser und ist weg, sobald du die Seite schließt.", "The website sets no cookies and stores nothing in your browser. Fonts, images and scripts come from my server; nothing is loaded from other providers. What you draw on the home page stays in your browser and is gone when you close the page.")}</p>
+<p>{t("Damit ich sehe, wie oft die Website besucht wird und welche Seiten gefragt sind, zähle ich die Aufrufe mit der Software Umami. Sie läuft auf demselben Server wie die Website, die Daten gehen an niemanden sonst. Gespeichert werden: aufgerufene Seite und Zeitpunkt, die zuvor besuchte Seite (Referrer), Browser, Betriebssystem, Art des Geräts, Bildschirmgröße, Sprache sowie der ungefähre Ort (Land, Region, Stadt).", "To see how often the website is visited and which pages people look at, I count page views with the software Umami. It runs on the same server as the website, and the data goes to nobody else. It stores: the page viewed and the time, the previously visited page (referrer), browser, operating system, type of device, screen size, language and the approximate location (country, region, city).")}</p>
+<p>{t("Den Ort leitet der Server aus deiner IP-Adresse ab. Außerdem berechnet er aus der IP-Adresse und Angaben zum Browser eine Kennung, damit mehrere Aufrufe als ein Besuch zählen. Die IP-Adresse selbst speichert die Statistik nicht, und ich kann aus der Kennung nicht ablesen, wer du bist.", "The server derives the location from your IP address. From the IP address and details about the browser it also calculates an identifier so that several page views count as one visit. The statistics do not store the IP address itself, and I cannot tell from the identifier who you are.")}</p>
+<p>{t("Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO, mein berechtigtes Interesse ist, die Website zu verbessern. Ich bewahre die Statistik auf, solange es diese Website gibt. Möchtest du nicht gezählt werden, schalte in deinem Browser „Do Not Track“ ein, dann wird nichts übertragen. Du kannst auch widersprechen (Abschnitt 6).", "The legal basis is Art. 6(1)(f) GDPR, my legitimate interest is improving the website. I keep the statistics for as long as this website exists. If you do not want to be counted, turn on “Do Not Track” in your browser and nothing will be sent. You can also object (section 6).")}</p>
 
 <h2>4. {t("Die App Kritzelglas", "The Kritzelglas app")}</h2>
 <p>{t("Kritzelglas nimmt den Bildschirm nur auf, wenn du es mit dem Kurzbefehl oder im Menü auslöst. Der Screenshot mit deiner Zeichnung kommt in die Zwischenablage, und die letzten 20 speichert die App im Ordner ~/Library/Application Support/Kritzelglas/History auf deinem Mac. Mir sendet sie davon nichts, ich habe keinen Zugriff darauf. Je nach deinen Einstellungen können die Bilder in deinen Backups enthalten sein, etwa in Time Machine, und die Zwischenablage kann über Apples Handoff auf deinen anderen Geräten erscheinen.", "Kritzelglas only records the screen when you trigger it with the shortcut or from the menu. The screenshot with your drawing goes to the clipboard, and the app keeps the last 20 in the folder ~/Library/Application Support/Kritzelglas/History on your Mac. It sends none of this to me, and I have no access to it. Depending on your settings, the pictures may be included in your backups, such as Time Machine, and the clipboard may appear on your other devices via Apple’s Handoff.")}</p>
@@ -177,6 +180,7 @@ def page(key, lang):
 <link rel="preload" href="/fonts/ShantellSans-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/seite.js" defer></script>
+<script defer src="/_s/script.js" data-website-id="b8cd3b1f-ce0c-4f3b-b678-ad52c48c5341" data-do-not-track="true"></script>
 </head>
 <body>
 <a class="skip" href="#inhalt">{t("Zum Inhalt springen", "Skip to content")}</a>
