@@ -9,7 +9,8 @@ DIST = HERE / "dist"
 URL = "https://kritzelglas.antonschachschal.de"
 REPO = "https://github.com/antonscl/kritzelglas"
 STAND = {"de": "29. Dezember 2026", "en": "29 December 2026"}
-PAGES = {"start": {"de": "", "en": ""}, "privacy": {"de": "datenschutz", "en": "privacy"}, "imprint": {"de": "impressum", "en": "imprint"}}
+PAGES = {"start": {"de": "", "en": ""}, "privacy": {"de": "datenschutz", "en": "privacy"}, "imprint": {"de": "impressum", "en": "imprint"},
+         "missing": {"de": "404", "en": "404"}}  # 404-Seite, eingebunden im Caddyfile (handle_errors)
 VERSION = plistlib.loads((HERE.parent / "Info.plist").read_bytes())["CFBundleShortVersionString"]
 DMG = HERE.parent / f"build/KritzelglasV{VERSION}.dmg"
 SIZE = f"{DMG.stat().st_size / 1e6:.1f}"
@@ -103,6 +104,17 @@ ADDRESS = "Anton Schachschal<br>Am Weidenbrunnen 32<br>30966 Hemmingen<br>"
 MAIL = '<a href="mailto:kontakt@antonschachschal.de">kontakt@antonschachschal.de</a>'
 
 
+def missing(t):
+    return f'''<section class="red hero missing"><div class="wrap hero-grid">
+<div><h1>{t("Diese Seite gibt es nicht", "This page does not exist")}</h1>
+<p class="lead">{t("Vielleicht ist die Adresse falsch geschrieben oder die Seite wurde verschoben.", "The address may be misspelt or the page may have moved.")}</p>
+<a class="button" href="/{t("de", "en")}/">{t("Zur Startseite", "Go to the home page")}</a></div>
+<div class="sheet" aria-hidden="true"><svg viewBox="0 0 640 400"><text x="300" y="228" font-size="190">404</text>
+<path d="M452 78C330 36 122 58 88 158c-30 92 118 134 252 124 124-10 206-66 182-140C500 76 372 52 236 72"/><path d="M458 344c44-3 70-26 80-66M508 294l31-19 17 32"/>
+<text class="scribble" x="246" y="354" font-size="36">{t("hier war mal was?", "was something here?")}</text></svg></div>
+</div></section>'''
+
+
 def imprint(t):
     return f'''<div class="red legal-head"><div class="wrap legal"><h1>{t("Impressum", "Imprint")}</h1></div></div><article class="wrap legal">
 <h2>{t("Angaben gemäß § 5 DDG", "Information according to § 5 DDG (German Digital Services Act)")}</h2>
@@ -153,11 +165,17 @@ def page(key, lang):
         "start": (t("Kritzelglas – auf dem Mac-Bildschirm zeichnen und Screenshots beschriften", "Kritzelglas – draw on your Mac screen and annotate screenshots"), t("Kleine Mac-App: Kurzbefehl drücken, auf den Bildschirm zeichnen, und der Screenshot mit deinen Anmerkungen liegt in der Zwischenablage.", "A tiny Mac app: press a shortcut, draw on your screen, and the screenshot with your annotations is on the clipboard.")),
         "privacy": (t("Datenschutzerklärung – Kritzelglas", "Privacy policy – Kritzelglas"), t("Welche Daten Kritzelglas und diese Website verarbeiten.", "Which data Kritzelglas and this website process.")),
         "imprint": (t("Impressum – Kritzelglas", "Imprint – Kritzelglas"), t("Anbieterkennzeichnung für Kritzelglas.", "Provider information for Kritzelglas.")),
+        "missing": (t("Seite nicht gefunden – Kritzelglas", "Page not found – Kritzelglas"), t("Diese Seite gibt es nicht.", "This page does not exist.")),
     }[key]
-    path = lambda l: f"/{l}/{PAGES[key][l]}"
+    path = lambda l: f"/{l}/" if key == "missing" else f"/{l}/{PAGES[key][l]}"
     other = t("en", "de")
-    body = {"start": start, "privacy": privacy, "imprint": imprint}[key](t)
+    body = {"start": start, "privacy": privacy, "imprint": imprint, "missing": missing}[key](t)
     current = lambda k: ' aria-current="page"' if k == key else ""
+    links = '<meta name="robots" content="noindex">' if key == "missing" else f'''<link rel="canonical" href="{URL}{path(lang)}">
+<link rel="alternate" hreflang="de" href="{URL}{path("de")}">
+<link rel="alternate" hreflang="en" href="{URL}{path("en")}">'''
+    # Auf der 404-Seite nicht zählen: Dort stünden sonst beliebige Adressen in der Statistik
+    count = "" if key == "missing" else '<script defer src="/_s/script.js" data-website-id="b8cd3b1f-ce0c-4f3b-b678-ad52c48c5341" data-do-not-track="true"></script>\n'
     return f'''<!DOCTYPE html>
 <html lang="{lang}">
 <head>
@@ -165,9 +183,7 @@ def page(key, lang):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{text}">
-<link rel="canonical" href="{URL}{path(lang)}">
-<link rel="alternate" hreflang="de" href="{URL}{path("de")}">
-<link rel="alternate" hreflang="en" href="{URL}{path("en")}">
+{links}
 <meta property="og:type" content="website">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{text}">
@@ -180,14 +196,13 @@ def page(key, lang):
 <link rel="preload" href="/fonts/ShantellSans-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/seite.js" defer></script>
-<script defer src="/_s/script.js" data-website-id="b8cd3b1f-ce0c-4f3b-b678-ad52c48c5341" data-do-not-track="true"></script>
-</head>
+{count}</head>
 <body>
 <a class="skip" href="#inhalt">{t("Zum Inhalt springen", "Skip to content")}</a>
 <header class="red"><div class="wrap top"><a class="logo" href="/{lang}/">{LOGO}Kritzelglas</a>
 <nav aria-label="{t("Seite", "Site")}"><a class="wide" href="/{lang}/#{t("so-gehts", "how")}">{t("So geht’s", "How it works")}</a><a class="wide" href="/{lang}/#{t("funktionen", "features")}">{t("Funktionen", "Features")}</a><a class="wide" href="/{lang}/#{t("daten", "data")}">{t("Deine Daten", "Your data")}</a><a href="/{lang}/#download">Download</a><a href="{path(other)}" lang="{other}" hreflang="{other}">{t("English", "Deutsch")}</a></nav></div></header>
 <main id="inhalt">{body}</main>
-<footer class="red{"" if key == "start" else " alone"}"><div class="wrap"><p>© 2026 Anton Schachschal</p><nav aria-label="{t("Rechtliches", "Legal")}"><a href="/{lang}/{PAGES["privacy"][lang]}"{current("privacy")}>{t("Datenschutz", "Privacy")}</a><a href="/{lang}/{PAGES["imprint"][lang]}"{current("imprint")}>{t("Impressum", "Imprint")}</a></nav></div></footer>
+<footer class="red{"" if key in ("start", "missing") else " alone"}"><div class="wrap"><p>© 2026 Anton Schachschal</p><nav aria-label="{t("Rechtliches", "Legal")}"><a href="/{lang}/{PAGES["privacy"][lang]}"{current("privacy")}>{t("Datenschutz", "Privacy")}</a><a href="/{lang}/{PAGES["imprint"][lang]}"{current("imprint")}>{t("Impressum", "Imprint")}</a></nav></div></footer>
 </body>
 </html>
 '''

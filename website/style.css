@@ -108,3 +108,11 @@ article.legal { padding-top: 40px }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } * { transition: none !important } }
 .sheet text { user-select: none; -webkit-user-select: none }
 .geschrieben { font-family: system-ui, sans-serif; font-weight: 600 }
+
+/* 404-Seite: füllt das Fenster in Rot */
+body:has(.missing) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh }
+body:has(.missing) main { flex: 1; display: grid; background: var(--red) }
+.missing { display: grid; align-items: center }
+.missing .sheet > svg { cursor: default; touch-action: auto; fill: none; stroke: var(--mark); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round }
+.missing text { font-family: Shantell, system-ui, sans-serif; font-weight: 700; text-anchor: middle; fill: var(--ink); stroke: none }
+.missing .scribble { fill: var(--red) }
